@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel Akses - Anzistyle</title>
+<style>
+  :root {
+    --bg: #050505;
+    --panel: #0b0b0e;
+    --card: #101015;
+    --line: #23232a;
+    --line-strong: #32323d;
+    --text: #e4e4e7;
+    --muted: #8b8b96;
+    --crimson: #e11d38;
+    --crimson-soft: rgba(225, 29, 56, 0.14);
+    --ok: #22c55e;
+    --ok-soft: rgba(34, 197, 94, 0.12);
+    --warn: #eab308;
+    --warn-soft: rgba(234, 179, 8, 0.12);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+  .hidden { display: none !important; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(225, 29, 56, 0.35);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .head-actions { display: flex; gap: 6px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--text);
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color .15s, background .15s, color .15s, opacity .15s;
+  }
+  button:hover { border-color: var(--crimson); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-primary {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover { background: #be123c; border-color: #be123c; }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--line-strong); }
+  .btn-danger {
+    background: transparent;
+    border-color: rgba(225, 29, 56, 0.35);
+    color: var(--crimson);
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .btn-danger:hover { background: var(--crimson-soft); border-color: var(--crimson); }
+  .btn-icon { padding: 7px 9px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    margin: 0 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  label.field {
+    display: block;
+    margin-bottom: 10px;
+  }
+  label.field span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    font: inherit;
+    background: #060608;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 9px 10px;
+    outline: none;
+  }
+  input:focus { border-color: var(--crimson); }
+  input:disabled { opacity: .45; }
+
+  /* Kotak Salin Kunci Cepat */
+  .pw-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #07070a;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 12px;
+  }
+  .pw-hint-left {
+    min-width: 0;
+  }
+  .pw-hint-lbl {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .pw-hint-code {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--crimson);
+    word-break: break-all;
+  }
+  .pw-hint-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 11px 10px;
+    text-align: center;
+  }
+  .stat .num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat .lbl {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .stat.accent .num { color: var(--crimson); }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text);
+    margin: 2px 0 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-row input { width: 15px; height: 15px; accent-color: var(--crimson); }
+
+  .hasil-box {
+    margin-top: 12px;
+    padding: 12px;
+    background: #070709;
+    border: 1px dashed rgba(225, 29, 56, 0.5);
+    border-radius: 8px;
+  }
+  .hasil-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--crimson);
+  }
+  .hasil-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip-kode {
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chip-kode:hover { border-color: var(--crimson); color: var(--crimson); }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+  }
+  .tab.active {
+    background: var(--crimson-soft);
+    border-color: var(--crimson);
+    color: var(--text);
+  }
+
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kode-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .kode-text {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    word-break: break-all;
+  }
+  .badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .badge.aktif { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(34,197,94,.3); }
+  .badge.habis { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(234,179,8,.3); }
+  .badge.off { background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(225,29,56,.3); }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .meta strong { color: var(--text); }
+  .note {
+    font-size: 11px;
+    color: #b4b4be;
+    margin-bottom: 10px;
+    padding-left: 8px;
+    border-left: 2px solid var(--line-strong);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .edit-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%) translateY(20px);
+    background: #14141a;
+    border: 1px solid var(--crimson);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .empty {
+    text-align: center;
+    padding: 24px 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Panel Akses</h1>
+      <p id="sub-status">Admin Lokal &middot; Terkunci</p>
+    </div>
+    <div id="head-actions" class="head-actions hidden">
+      <button id="btn-refresh" type="button" class="btn-icon" title="Muat Ulang">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button id="btn-logout" type="button" class="btn-icon" title="Kunci Panel">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Layar Kunci Admin -->
+  <section id="login-view" class="panel">
+    <h2 class="panel-title">Otorisasi Admin</h2>
+
+    <!-- Kunci Siap Salin -->
+    <div class="pw-hint">
+      <div class="pw-hint-left">
+        <span class="pw-hint-lbl">Kunci Admin Lokal</span>
+        <code id="pw-teks" class="pw-hint-code">SORIN-ADMIN-2026</code>
+      </div>
+      <div class="pw-hint-btns">
+        <button id="btn-salin-pw" type="button" class="btn-ghost">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Salin
+        </button>
+        <button id="btn-isi-pw" type="button" class="btn-ghost">Isi</button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Masukkan Kunci Admin</span>
+      <input id="input-kunci" type="password" placeholder="Tempel kunci admin..." autocomplete="off">
+    </label>
+    <button id="btn-masuk" type="button" class="btn-primary" style="width:100%">Buka Panel</button>
+  </section>
+
+  <!-- Layar Utama Admin -->
+  <div id="main-view" class="hidden">
+    <div class="grid-3">
+      <div class="stat">
+        <div id="stat-total" class="num">0</div>
+        <div class="lbl">Total Kode</div>
+      </div>
+      <div class="stat">
+        <div id="stat-aktif" class="num">0</div>
+        <div class="lbl">Kode Aktif</div>
+      </div>
+      <div class="stat accent">
+        <div id="stat-pakai" class="num">0</div>
+        <div class="lbl">Total Generate</div>
+      </div>
+    </div>
+
+    <!-- Generator Kode Akses -->
+    <section class="panel">
+      <h2 class="panel-title">Buat Kode Akses Baru</h2>
+      <div class="grid-2">
+        <label class="field">
+          <span>Prefix (Opsional)</span>
+          <input id="f-prefix" type="text" value="CCS" placeholder="CCS / SRK / ANZI">
+        </label>
+        <label class="field">
+          <span>Kode Custom (Opsional)</span>
+          <input id="f-custom" type="text" placeholder="Kosongkan untuk acak">
+        </label>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Jumlah Kode Dicetak</span>
+          <input id="f-jumlah" type="number" min="1" max="100" value="1">
+        </label>
+        <label class="field">
+          <span>Jatah Generate / Kode</span>
+          <input id="f-kuota" type="number" min="1" value="15">
+        </label>
+      </div>
+      <label class="check-row">
+        <input id="f-unlimited" type="checkbox">
+        <span>Jatah tanpa batas (Unlimited)</span>
+      </label>
+      <label class="field">
+        <span>Catatan / Nama Pemakai</span>
+        <input id="f-catatan" type="text" placeholder="Misal: Batch 1 / Nama teman">
+      </label>
+      <button id="btn-buat" type="button" class="btn-primary" style="width:100%">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Buat Kode Akses
+      </button>
+
+      <div id="hasil-box" class="hasil-box hidden">
+        <div class="hasil-head">
+          <span id="hasil-info">Kode baru siap disalin (ketuk untuk salin):</span>
+          <button id="btn-salin-semua" type="button" class="btn-ghost">Salin Semua</button>
+        </div>
+        <div id="hasil-list" class="hasil-list"></div>
+      </div>
+    </section>
+
+    <!-- Daftar & Pantau Kode -->
+    <section class="panel">
+      <h2 class="panel-title">Daftar Kode &amp; Pemakaian</h2>
+      <div class="toolbar">
+        <input id="cari" type="text" placeholder="Cari kode atau catatan...">
+        <div class="tabs">
+          <button type="button" class="tab active" data-filter="semua">Semua</button>
+          <button type="button" class="tab" data-filter="aktif">Aktif</button>
+          <button type="button" class="tab" data-filter="habis">Habis</button>
+          <button type="button" class="tab" data-filter="off">Nonaktif</button>
+        </div>
+      </div>
+      <div id="daftar"></div>
+    </section>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const URL_SB = 'https://zdrqmtubtsiajccxckza.supabase.co';
+const KEY_SB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkcnFtdHVidHNpYWpjY3hja3phIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDU5MDIsImV4cCI6MjExMTU4MTkwMn0.J10Nu5qVzDjU2115mD4DO3p8GrEkSdIb-xCmXchFVSQ';
+const STORE_KEY = 'anzi_admin_akses_kunci';
+const KUNCI_LOKAL = 'SORIN-ADMIN-2026';
+
+let kunci = '';
+let semuaData = [];
+let filterAktif = 'semua';
+let kodeTerakhir = [];
+let toastTimer = null;
+
+const $ = (id) => document.getElementById(id);
+$('pw-teks').textContent = KUNCI_LOKAL;
+
+function notif(pesan) {
+  const el = $('toast');
+  el.textContent = pesan;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+async function salinTeks(teks) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(teks);
+      notif('Disalin: ' + (teks.includes('\n') ? teks.split('\n').length + ' kode' : teks));
+      return;
+    }
+  } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = teks;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    notif('Disalin: ' + (teks.includes('\n') ? teks.split('\n').length + ' kode' : teks));
+  } catch {
+    notif('Gagal menyalin otomatis.');
+  }
+  ta.remove();
+}
+
+async function rpc(nama, params = {}) {
+  const r = await fetch(URL_SB + '/rest/v1/rpc/' + nama, {
+    method: 'POST',
+    headers: {
+      apikey: KEY_SB,
+      Authorization: 'Bearer ' + KEY_SB,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ p_kunci: kunci, ...params })
+  });
+  const text = await r.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = { message: text }; }
+  }
+  if (!r.ok) {
+    throw new Error(data?.message || data?.error || 'Error ' + r.status);
+  }
+  return data;
+}
+
+function fmtTanggal(iso) {
+  if (!iso) return '-';
+  try {
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: '2-digit', month: 'short', year: '2-digit'
+    });
+  } catch {
+    return '-';
+  }
+}
+
+function statusKode(item) {
+  if (!item.aktif) return 'off';
+  if (item.sisa_kuota !== null && item.sisa_kuota <= 0) return 'habis';
+  return 'aktif';
+}
+
+function updateStat() {
+  const total = semuaData.length;
+  const aktif = semuaData.filter(x => statusKode(x) === 'aktif').length;
+  const totalPakai = semuaData.reduce((acc, x) => acc + (Number(x.terpakai) || 0), 0);
+  $('stat-total').textContent = total;
+  $('stat-aktif').textContent = aktif;
+  $('stat-pakai').textContent = totalPakai;
+}
+
+function renderDaftar() {
+  const q = $('cari').value.trim().toLowerCase();
+  const wadah = $('daftar');
+  wadah.replaceChildren();
+
+  const hasil = semuaData.filter(item => {
+    const st = statusKode(item);
+    if (filterAktif !== 'semua' && st !== filterAktif) return false;
+    if (!q) return true;
+    const teks = (item.kode + ' ' + (item.catatan || '')).toLowerCase();
+    return teks.includes(q);
+  });
+
+  if (!hasil.length) {
+    const kosong = document.createElement('div');
+    kosong.className = 'empty';
+    kosong.textContent = 'Tidak ada kode akses yang cocok.';
+    wadah.appendChild(kosong);
+    return;
+  }
+
+  for (const item of hasil) {
+    const st = statusKode(item);
+    const card = document.createElement('div');
+    card.className = 'item';
+
+    const top = document.createElement('div');
+    top.className = 'item-top';
+
+    const kWrap = document.createElement('div');
+    kWrap.className = 'kode-wrap';
+
+    const kText = document.createElement('span');
+    kText.className = 'kode-text';
+    kText.textContent = item.kode;
+
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + st;
+    badge.textContent = st === 'aktif' ? 'Aktif' : st === 'habis' ? 'Habis' : 'Off';
+
+    kWrap.append(kText, badge);
+
+    const btnCopy = document.createElement('button');
+    btnCopy.type = 'button';
+    btnCopy.className = 'btn-ghost';
+    btnCopy.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Salin';
+    btnCopy.onclick = () => salinTeks(item.kode);
+
+    top.append(kWrap, btnCopy);
+    card.appendChild(top);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const mPakai = document.createElement('span');
+    mPakai.innerHTML = 'Generate: <strong>' + (item.terpakai || 0) + 'x</strong>';
+
+    const mSisa = document.createElement('span');
+    mSisa.innerHTML = 'Sisa Kuota: <strong>' + (item.sisa_kuota === null ? 'Tanpa Batas' : item.sisa_kuota + 'x') + '</strong>';
+
+    const mTgl = document.createElement('span');
+    mTgl.textContent = 'Dibuat: ' + fmtTanggal(item.dibuat_pada);
+
+    meta.append(mPakai, mSisa, mTgl);
+    card.appendChild(meta);
+
+    if (item.catatan) {
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = item.catatan;
+      card.appendChild(note);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    if (item.sisa_kuota !== null) {
+      const btnPlus5 = document.createElement('button');
+      btnPlus5.type = 'button';
+      btnPlus5.className = 'btn-ghost';
+      btnPlus5.textContent = '+5 Kuota';
+      btnPlus5.onclick = () => tambahKuota(item, 5, btnPlus5);
+
+      const btnPlus10 = document.createElement('button');
+      btnPlus10.type = 'button';
+      btnPlus10.className = 'btn-ghost';
+      btnPlus10.textContent = '+10 Kuota';
+      btnPlus10.onclick = () => tambahKuota(item, 10, btnPlus10);
+
+      actions.append(btnPlus5, btnPlus10);
+    }
+
+    const btnEdit = document.createElement('button');
+    btnEdit.type = 'button';
+    btnEdit.className = 'btn-ghost';
+    btnEdit.textContent = 'Edit';
+
+    const btnToggle = document.createElement('button');
+    btnToggle.type = 'button';
+    btnToggle.className = 'btn-ghost';
+    btnToggle.textContent = item.aktif ? 'Matikan' : 'Aktifkan';
+    btnToggle.onclick = async () => {
+      btnToggle.disabled = true;
+      try {
+        await rpc('admin_akses_ubah', {
+          p_kode: item.kode,
+          p_sisa_kuota: item.sisa_kuota,
+          p_aktif: !item.aktif,
+          p_catatan: item.catatan || ''
+        });
+        await muatDaftar();
+        notif(item.kode + (item.aktif ? ' dimatikan.' : ' diaktifkan.'));
+      } catch (e) {
+        notif('Gagal: ' + e.message);
+        btnToggle.disabled = false;
+      }
+    };
+
+    const btnHapus = document.createElement('button');
+    btnHapus.type = 'button';
+    btnHapus.className = 'btn-danger';
+    btnHapus.textContent = 'Hapus';
+    btnHapus.onclick = async () => {
+      if (!confirm('Hapus permanen kode "' + item.kode + '"?')) return;
+      btnHapus.disabled = true;
+      try {
+        await rpc('admin_akses_hapus', { p_kode: item.kode });
+        await muatDaftar();
+        notif('Kode ' + item.kode + ' dihapus.');
+      } catch (e) {
+        notif('Gagal hapus: ' + e.message);
+        btnHapus.disabled = false;
+      }
+    };
+
+    actions.append(btnEdit, btnToggle, btnHapus);
+    card.appendChild(actions);
+
+    const editBox = document.createElement('div');
+    editBox.className = 'edit-box hidden';
+
+    const rowGrid = document.createElement('div');
+    rowGrid.className = 'grid-2';
+
+    const lKuota = document.createElement('label');
+    lKuota.className = 'field';
+    lKuota.innerHTML = '<span>Sisa Kuota</span>';
+    const inKuota = document.createElement('input');
+    inKuota.type = 'number';
+    inKuota.min = '0';
+    inKuota.value = item.sisa_kuota === null ? '' : item.sisa_kuota;
+    inKuota.disabled = item.sisa_kuota === null;
+    lKuota.appendChild(inKuota);
+
+    const lCat = document.createElement('label');
+    lCat.className = 'field';
+    lCat.innerHTML = '<span>Catatan</span>';
+    const inCat = document.createElement('input');
+    inCat.type = 'text';
+    inCat.value = item.catatan || '';
+    lCat.appendChild(inCat);
+
+    rowGrid.append(lKuota, lCat);
+
+    const lUnlim = document.createElement('label');
+    lUnlim.className = 'check-row';
+    const cbUnlim = document.createElement('input');
+    cbUnlim.type = 'checkbox';
+    cbUnlim.checked = item.sisa_kuota === null;
+    cbUnlim.onchange = () => {
+      inKuota.disabled = cbUnlim.checked;
+      if (!cbUnlim.checked && inKuota.value === '') inKuota.value = '15';
+    };
+    const spUnlim = document.createElement('span');
+    spUnlim.textContent = 'Tanpa batas (Unlimited)';
+    lUnlim.append(cbUnlim, spUnlim);
+
+    const editBtns = document.createElement('div');
+    editBtns.className = 'actions';
+    const btnSimpan = document.createElement('button');
+    btnSimpan.type = 'button';
+    btnSimpan.className = 'btn-primary';
+    btnSimpan.textContent = 'Simpan';
+    btnSimpan.onclick = async () => {
+      const kuotaBaru = cbUnlim.checked ? null : Math.max(0, parseInt(inKuota.value || '0', 10));
+      btnSimpan.disabled = true;
+      try {
+        await rpc('admin_akses_ubah', {
+          p_kode: item.kode,
+          p_sisa_kuota: kuotaBaru,
+          p_aktif: item.aktif,
+          p_catatan: inCat.value.trim()
+        });
+        await muatDaftar();
+        notif('Kode ' + item.kode + ' diperbarui.');
+      } catch (e) {
+        notif('Gagal simpan: ' + e.message);
+        btnSimpan.disabled = false;
+      }
+    };
+
+    const btnBatal = document.createElement('button');
+    btnBatal.type = 'button';
+    btnBatal.className = 'btn-ghost';
+    btnBatal.textContent = 'Batal';
+    btnBatal.onclick = () => editBox.classList.add('hidden');
+
+    editBtns.append(btnSimpan, btnBatal);
+    editBox.append(rowGrid, lUnlim, editBtns);
+    card.appendChild(editBox);
+
+    btnEdit.onclick = () => editBox.classList.toggle('hidden');
+    wadah.appendChild(card);
+  }
+}
+
+async function tambahKuota(item, tambahan, btn) {
+  btn.disabled = true;
+  try {
+    await rpc('admin_akses_ubah', {
+      p_kode: item.kode,
+      p_sisa_kuota: (Number(item.sisa_kuota) || 0) + tambahan,
+      p_aktif: true,
+      p_catatan: item.catatan || ''
+    });
+    await muatDaftar();
+    notif('+' + tambahan + ' kuota ditambahkan ke ' + item.kode);
+  } catch (e) {
+    notif('Gagal: ' + e.message);
+    btn.disabled = false;
+  }
+}
+
+async function muatDaftar() {
+  const data = await rpc('admin_akses_daftar');
+  semuaData = Array.isArray(data) ? data : [];
+  updateStat();
+  renderDaftar();
+}
+
+async function masuk(k) {
+  kunci = k.trim();
+  if (!kunci) { notif('Masukkan kunci admin.'); return; }
+  $('btn-masuk').disabled = true;
+  $('btn-masuk').textContent = 'Memeriksa...';
+  try {
+    await muatDaftar();
+    try { localStorage.setItem(STORE_KEY, kunci); } catch {}
+    $('login-view').classList.add('hidden');
+    $('main-view').classList.remove('hidden');
+    $('head-actions').classList.remove('hidden');
+    $('sub-status').textContent = 'Admin Lokal · Terhubung';
+  } catch (e) {
+    kunci = '';
+    try { localStorage.removeItem(STORE_KEY); } catch {}
+    notif(e.message);
+  } finally {
+    $('btn-masuk').disabled = false;
+    $('btn-masuk').textContent = 'Buka Panel';
+  }
+}
+
+$('btn-salin-pw').addEventListener('click', () => salinTeks(KUNCI_LOKAL));
+$('btn-isi-pw').addEventListener('click', () => {
+  $('input-kunci').value = KUNCI_LOKAL;
+  $('input-kunci').focus();
+  notif('Kunci diisi.');
+});
+
+$('f-unlimited').addEventListener('change', () => {
+  $('f-kuota').disabled = $('f-unlimited').checked;
+});
+
+$('f-custom').addEventListener('input', () => {
+  const adaCustom = $('f-custom').value.trim().length > 0;
+  $('f-prefix').disabled = adaCustom;
+  $('f-jumlah').disabled = adaCustom;
+});
+
+$('btn-buat').addEventListener('click', async () => {
+  const prefix = $('f-prefix').value.trim();
+  const custom = $('f-custom').value.trim();
+  const jumlah = Math.min(100, Math.max(1, parseInt($('f-jumlah').value || '1', 10)));
+  const kuota = $('f-unlimited').checked ? null : Math.max(1, parseInt($('f-kuota').value || '15', 10));
+  const catatan = $('f-catatan').value.trim();
+
+  $('btn-buat').disabled = true;
+  try {
+    const baru = await rpc('admin_akses_buat', {
+      p_prefix: prefix,
+      p_jumlah: jumlah,
+      p_kuota: kuota,
+      p_catatan: catatan,
+      p_kode_custom: custom || null
+    });
+
+    kodeTerakhir = (baru || []).map(x => x.kode);
+    const list = $('hasil-list');
+    list.replaceChildren();
+    for (const k of kodeTerakhir) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-kode';
+      chip.textContent = k;
+      chip.onclick = () => salinTeks(k);
+      list.appendChild(chip);
+    }
+    $('hasil-info').textContent = kodeTerakhir.length + ' kode berhasil dibuat (ketuk untuk salin):';
+    $('hasil-box').classList.remove('hidden');
+
+    $('f-custom').value = '';
+    $('f-prefix').disabled = false;
+    $('f-jumlah').disabled = false;
+
+    await muatDaftar();
+    notif(kodeTerakhir.length + ' kode baru dibuat.');
+  } catch (e) {
+    notif('Gagal buat kode: ' + e.message);
+  } finally {
+    $('btn-buat').disabled = false;
+  }
+});
+
+$('btn-salin-semua').addEventListener('click', () => {
+  if (kodeTerakhir.length) salinTeks(kodeTerakhir.join('\n'));
+});
+
+$('btn-masuk').addEventListener('click', () => masuk($('input-kunci').value));
+$('input-kunci').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') masuk($('input-kunci').value);
+});
+
+$('btn-refresh').addEventListener('click', async () => {
+  $('btn-refresh').disabled = true;
+  try {
+    await muatDaftar();
+    notif('Data diperbarui.');
+  } catch (e) {
+    notif('Gagal muat: ' + e.message);
+  } finally {
+    $('btn-refresh').disabled = false;
+  }
+});
+
+$('btn-logout').addEventListener('click', () => {
+  kunci = '';
+  try { localStorage.removeItem(STORE_KEY); } catch {}
+  $('input-kunci').value = '';
+  $('main-view').classList.add('hidden');
+  $('head-actions').classList.add('hidden');
+  $('login-view').classList.remove('hidden');
+  $('sub-status').textContent = 'Admin Lokal · Terkunci';
+});
+
+$('cari').addEventListener('input', renderDaftar);
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterAktif = btn.dataset.filter;
+    renderDaftar();
+  });
+});
+
+try {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (saved) masuk(saved);
+} catch {}
+</script>
+</body>
+</html>
