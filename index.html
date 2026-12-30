@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anzistyle Sharp Eyes - Darkside</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#050505',
+                        panel: '#0a0a0c',
+                        crimson: '#d30000',
+                        'crimson-glow': 'rgba(211, 0, 0, 0.15)'
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #d4d4d8;
+        }
+
+        /* Efek garis pindai (Scanline) tipis bergaya CRT */
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 50;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Styling Input */
+        .cyber-input {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            transition: all 0.3s;
+        }
+        .cyber-input:focus {
+            border-color: #d30000;
+            box-shadow: inset 0 0 15px rgba(211, 0, 0, 0.2);
+            outline: none;
+        }
+
+        /* Styling Tombol CRITISM */
+        .btn-critism {
+            position: relative;
+            background: transparent;
+            border: 1px solid #d30000;
+            color: #d30000;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+        .btn-critism:hover {
+            background: #d30000;
+            color: #050505;
+            box-shadow: 0 0 20px rgba(211, 0, 0, 0.4);
+        }
+        .btn-critism:active {
+            transform: scale(0.98);
+        }
+        .btn-critism:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* Cursor berkedip di terminal */
+        .cursor-blink::after {
+            content: '█';
+            animation: blink 1s step-start infinite;
+            color: #d30000;
+            margin-left: 4px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb:hover { background: #d30000; }
+
+        /* Styling Dropzone */
+        .cyber-dropzone {
+            border: 1px dashed #333;
+            background: rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .cyber-dropzone:hover, .cyber-dropzone.dragover {
+            border-color: #d30000;
+            background: rgba(211, 0, 0, 0.05);
+        }
+        .hidden-element {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="font-mono antialiased min-h-screen relative flex flex-col items-center justify-center p-4 sm:p-8 scanlines">
+
+    <div class="w-full max-w-3xl z-10 flex flex-col gap-8">
+
+        <!-- Header -->
+        <header class="border-b border-crimson/50 pb-4 text-center">
+            <h1 class="text-2xl sm:text-3xl font-bold text-crimson uppercase tracking-[0.3em] drop-shadow-[0_0_8px_rgba(211,0,0,0.6)]">
+                Anzistyle Sharp Eyes
+            </h1>
+            <p id="header-status" class="text-[10px] text-zinc-600 uppercase tracking-[0.35em] mt-2">
+                Mode: Darkside | Status: Menunggu Target
+            </p>
+        </header>
+
+        <!-- Main Panel -->
+        <main class="bg-panel border border-zinc-900 p-6 sm:p-8 shadow-2xl relative">
+            <!-- Dekorasi Sudut -->
+            <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-crimson/50"></div>
+            <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-crimson/50"></div>
+            <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-crimson/50"></div>
+            <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-crimson/50"></div>
+
+            <!-- Bar Kode Akses -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-6 pb-5 border-b border-zinc-900">
+                <label for="input-kode" class="text-[11px] text-zinc-500 uppercase tracking-widest shrink-0">
+                    >> Kode Akses:
+                </label>
+                <div class="flex items-center gap-2 w-full">
+                    <input
+                        id="input-kode"
+                        type="password"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Masukkan kode akses..."
+                        class="cyber-input flex-1 px-3 py-2 text-xs text-zinc-200 tracking-wider"
+                    />
+                    <button
+                        id="btn-toggle-kode"
+                        type="button"
+                        class="border border-zinc-800 px-3 py-2 text-[10px] text-zinc-500 hover:text-crimson hover:border-crimson/60 uppercase tracking-widest transition-colors"
+                    >
+                        Lihat
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Input -->
+            <div class="flex flex-col mb-8 relative">
+                <div class="flex justify-between items-end mb-3">
+                    <label for="input-situation" class="text-xs text-zinc-500 uppercase tracking-widest">>> Identifikasi Situasi Sosial:</label>
+                    <button id="btn-clear" type="button" class="text-xs text-zinc-600 hover:text-crimson transition-colors focus:outline-none bg-transparent font-bold" title="Bersihkan Input">
+                        [ X ]
+                    </button>
+                </div>
+                <textarea
+                    id="input-situation"
+                    maxlength="8000"
+                    class="cyber-input w-full h-32 p-4 text-sm sm:text-base text-zinc-300 resize-none mb-4"
+                    placeholder="Ketik fenomena absurd, opini publik yang normatif, atau kelakuan bodoh yang ingin dibedah..."></textarea>
+
+                <!-- Area Upload Gambar -->
+                <div class="flex flex-col w-full">
+                    <input type="file" id="file-upload" class="hidden" accept="image/png, image/jpeg, image/webp" />
+
+                    <!-- Dropzone -->
+                    <div id="dropzone" class="cyber-dropzone w-full py-4 px-2 flex flex-col items-center justify-center text-center relative group min-h-[60px]">
+                        <div id="upload-placeholder" class="text-xs text-zinc-600 uppercase tracking-widest group-hover:text-crimson transition-colors">
+                            [ + ] INJEKSI DATA VISUAL (KLIK/DROP GAMBAR)
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div id="image-preview-container" class="hidden-element relative flex justify-center mt-2 w-full">
+                            <div class="relative inline-block">
+                                <img id="image-preview" src="" alt="Preview" class="max-h-40 border border-zinc-800 shadow-[0_0_10px_rgba(0,0,0,0.5)] object-contain" />
+                                <button id="btn-remove-image" type="button" class="absolute -top-2 -right-2 bg-[#050505] border border-crimson text-crimson hover:bg-crimson hover:text-[#050505] w-6 h-6 flex items-center justify-center font-bold text-[10px] transition-colors shadow-[0_0_10px_rgba(211,0,0,0.5)] z-10" title="Hapus Gambar">
+                                    X
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex justify-center mb-8">
+                <button id="btn-critism" type="button" class="btn-critism font-bold uppercase tracking-[0.3em] px-10 py-3 text-sm sm:text-base w-full sm:w-auto">
+                    Critism
+                </button>
+            </div>
+
+            <!-- Area Output -->
+            <div class="border-t border-dashed border-zinc-800 pt-6">
+                <label class="text-[10px] text-crimson uppercase tracking-widest mb-3 block">>> Tanggapan Asli:</label>
+                <div class="bg-dark/80 border border-zinc-900 p-4 h-64 overflow-y-auto">
+                    <div id="output-terminal" class="text-sm leading-relaxed text-zinc-400 whitespace-pre-wrap">Sistem standby. Masukkan data kebodohan untuk dianalisis.</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Konfigurasi jembatan aman (tanpa API key & tanpa master prompt)
+        const BRIDGE_URL = 'https://zdrqmtubtsiajccxckza.supabase.co/functions/v1/canvas-bridge';
+        const APP_SLUG = 'anzistyle-sharp-eyes';
+        const STORAGE_KEY = 'anzi_sharp_kode';
+
+        const DOM = {
+            headerStatus: document.getElementById('header-status'),
+            kodeInput: document.getElementById('input-kode'),
+            btnToggleKode: document.getElementById('btn-toggle-kode'),
+            input: document.getElementById('input-situation'),
+            btn: document.getElementById('btn-critism'),
+            output: document.getElementById('output-terminal'),
+            btnClear: document.getElementById('btn-clear'),
+            fileInput: document.getElementById('file-upload'),
+            dropzone: document.getElementById('dropzone'),
+            uploadPlaceholder: document.getElementById('upload-placeholder'),
+            imgPreviewContainer: document.getElementById('image-preview-container'),
+            imgPreview: document.getElementById('image-preview'),
+            btnRemoveImg: document.getElementById('btn-remove-image')
+        };
+
+        // Muat kode akses tersimpan (jika ada)
+        try {
+            const tersimpan = localStorage.getItem(STORAGE_KEY);
+            if (tersimpan) DOM.kodeInput.value = tersimpan;
+        } catch {}
+
+        DOM.kodeInput.addEventListener('input', () => {
+            try { localStorage.setItem(STORAGE_KEY, DOM.kodeInput.value.trim()); } catch {}
+        });
+
+        DOM.btnToggleKode.addEventListener('click', () => {
+            const tersembunyi = DOM.kodeInput.type === 'password';
+            DOM.kodeInput.type = tersembunyi ? 'text' : 'password';
+            DOM.btnToggleKode.textContent = tersembunyi ? 'Sembunyi' : 'Lihat';
+        });
+
+        // State data gambar
+        let imageData = {
+            base64: null,
+            mimeType: null
+        };
+
+        // Tampilkan hasil di terminal secara aman
+        function renderHasil(labelStatus, teks, warnaTeks = 'text-zinc-300') {
+            DOM.output.replaceChildren();
+            const head = document.createElement('span');
+            head.className = 'text-zinc-500';
+            head.textContent = labelStatus + '\n\n';
+            const body = document.createElement('span');
+            body.className = warnaTeks;
+            body.textContent = teks;
+            DOM.output.append(head, body);
+        }
+
+        // Memanggil jembatan Supabase Edge Function
+        async function fetchCritism(userInput, imageObj, kodeAkses) {
+            const muatan = {
+                slug: APP_SLUG,
+                kode: kodeAkses,
+                input: userInput || 'Bedah visual terlampir.'
+            };
+
+            if (imageObj.base64) {
+                muatan.media = {
+                    mimeType: imageObj.mimeType,
+                    data: imageObj.base64
+                };
+            }
+
+            const batas = new AbortController();
+            const timer = setTimeout(() => batas.abort(), 45000);
+
+            try {
+                const response = await fetch(BRIDGE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(muatan),
+                    signal: batas.signal
+                });
+
+                const teks = await response.text();
+                let result = {};
+                if (teks) {
+                    try { result = JSON.parse(teks); } catch { result = { error: 'Respons server tidak valid.' }; }
+                }
+
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.error || 'Permintaan ditolak sistem (' + response.status + ').');
+                }
+
+                return result;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    throw new Error('Waktu tunggu habis. Coba ulangi beberapa saat lagi.');
+                }
+                throw error;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Perkecil foto besar agar hemat kuota & aman dikirim ke Edge Function
+        async function kompresGambar(file) {
+            if (!file.type.startsWith('image/')) return null;
+
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Gagal membaca gambar.'));
+                reader.readAsDataURL(file);
+            });
+
+            if (file.size <= 800 * 1024) {
+                return {
+                    dataUrl,
+                    base64: dataUrl.split(',')[1],
+                    mimeType: file.type
+                };
+            }
+
+            const img = await new Promise((resolve, reject) => {
+                const el = new Image();
+                el.onload = () => resolve(el);
+                el.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+                el.src = dataUrl;
+            });
+
+            const skala = Math.min(1, 1280 / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * skala);
+            canvas.height = Math.round(img.height * skala);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#050505';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const hasilUrl = canvas.toDataURL('image/jpeg', 0.82);
+            return {
+                dataUrl: hasilUrl,
+                base64: hasilUrl.split(',')[1],
+                mimeType: 'image/jpeg'
+            };
+        }
+
+        // --- EVENT LISTENERS UNTUK GAMBAR --- //
+        DOM.dropzone.addEventListener('click', (e) => {
+            if (e.target !== DOM.btnRemoveImg) DOM.fileInput.click();
+        });
+
+        DOM.dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            DOM.dropzone.classList.add('dragover');
+        });
+
+        DOM.dropzone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            DOM.dropzone.classList.remove('dragover');
+        });
+
+        DOM.dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            DOM.dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        DOM.fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        DOM.btnRemoveImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearImage();
+        });
+
+        async function handleFile(file) {
+            if (!file.type.startsWith('image/')) return;
+            try {
+                const hasil = await kompresGambar(file);
+                if (!hasil) return;
+                imageData.base64 = hasil.base64;
+                imageData.mimeType = hasil.mimeType;
+                DOM.imgPreview.src = hasil.dataUrl;
+
+                DOM.uploadPlaceholder.classList.add('hidden-element');
+                DOM.imgPreviewContainer.classList.remove('hidden-element');
+                DOM.dropzone.classList.remove('py-4');
+                DOM.dropzone.classList.add('py-2');
+            } catch (err) {
+                renderHasil('[ ERROR VISUAL ]', err.message, 'text-crimson');
+            }
+        }
+
+        function clearImage() {
+            imageData = { base64: null, mimeType: null };
+            DOM.fileInput.value = '';
+            DOM.imgPreview.src = '';
+
+            DOM.imgPreviewContainer.classList.add('hidden-element');
+            DOM.uploadPlaceholder.classList.remove('hidden-element');
+            DOM.dropzone.classList.remove('py-2');
+            DOM.dropzone.classList.add('py-4');
+        }
+
+        // Event Listener Tombol Hapus Input (Teks + Gambar)
+        DOM.btnClear.addEventListener('click', () => {
+            DOM.input.value = '';
+            clearImage();
+            DOM.output.textContent = 'Sistem standby. Masukkan data kebodohan untuk dianalisis.';
+            DOM.input.focus();
+        });
+
+        // Event Listener Tombol CRITISM
+        DOM.btn.addEventListener('click', async () => {
+            const kodeAkses = DOM.kodeInput.value.trim();
+            const userInput = DOM.input.value.trim();
+
+            if (!kodeAkses) {
+                DOM.output.classList.add('cursor-blink');
+                DOM.output.textContent = '[AKSES DITOLAK] Masukkan kode akses terlebih dahulu.';
+                DOM.kodeInput.focus();
+                setTimeout(() => DOM.output.classList.remove('cursor-blink'), 2000);
+                return;
+            }
+
+            if (!userInput && !imageData.base64) {
+                DOM.output.classList.add('cursor-blink');
+                DOM.output.textContent = '[ERROR] Masukkan situasi teks atau injeksi data visual (gambar) terlebih dahulu. Jangan membuang waktu.';
+                setTimeout(() => DOM.output.classList.remove('cursor-blink'), 2000);
+                return;
+            }
+
+            // Kunci UI saat memproses
+            DOM.btn.disabled = true;
+            DOM.btn.textContent = 'MENGANALISIS...';
+            DOM.input.disabled = true;
+            DOM.kodeInput.disabled = true;
+
+            const visionLog = imageData.base64
+                ? "<span class='text-zinc-600'>[VISION] Membedah anomali visual... <span class='text-crimson'>[OK]</span></span>\n"
+                : '';
+
+            DOM.output.innerHTML = `<span class='text-zinc-600'>[SYS.INIT] Memuat Protokol Darkside...</span>
+<span class='text-zinc-600'>[OVERRIDE] Mematikan filter empati... <span class='text-crimson'>[OK]</span></span>
+<span class='text-zinc-600'>[CALIBRATE] Memaksimalkan sensor sinisme... <span class='text-crimson'>[OK]</span></span>
+${visionLog}<span class='text-crimson animate-pulse'>> Membedah struktur kebodohan sosial...</span>`;
+
+            try {
+                const res = await fetchCritism(userInput, imageData, kodeAkses);
+                renderHasil('[ ANALISIS SELESAI ]', res.hasil);
+
+                if (res.sisa_kuota !== null && res.sisa_kuota !== undefined) {
+                    DOM.headerStatus.textContent = `Mode: Darkside | Sisa Kuota: ${res.sisa_kuota}`;
+                } else {
+                    DOM.headerStatus.textContent = 'Mode: Darkside | Akses: Tanpa Batas';
+                }
+            } catch (err) {
+                renderHasil('[ SYSTEM FAILURE ]', err.message || 'Koneksi terputus.', 'text-crimson');
+            } finally {
+                DOM.btn.textContent = 'CRITISM';
+                DOM.btn.disabled = false;
+                DOM.input.disabled = false;
+                DOM.kodeInput.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
